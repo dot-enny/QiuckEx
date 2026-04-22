@@ -92,10 +92,8 @@ export const ToastNotification: React.FC = () => {
       ]}
     >
       <TouchableOpacity style={styles.toast} activeOpacity={0.9}>
-        <Text style={styles.title}>💰 Payment Received</Text>
-        <Text
-          style={styles.body}
-        >{`${latest.amount} ${latest.asset ?? ""} from ${shorten(latest.sender ?? "")}`}</Text>
+        <Text style={styles.title}>{latest.title}</Text>
+        <Text style={styles.body}>{latest.message}</Text>
       </TouchableOpacity>
     </Animated.View>
   );

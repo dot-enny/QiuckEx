@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { PaymentNotification } from "../components/notifications/types/notification";
+import { Notification } from "../components/notifications/types/notification";
 import { useNotifications } from "../components/notifications/NotificationContext";
 
 export function usePaymentListener(address?: string) {
@@ -46,13 +46,18 @@ export function usePaymentListener(address?: string) {
           const ts = new Date(it.timestamp).getTime();
           const id =
             it.txHash ?? it.pagingToken ?? `${it.timestamp}:${it.amount}`;
-          const n: PaymentNotification = {
+          const n: Notification = {
             id,
-            amount: it.amount,
-            asset: it.asset,
-            sender: it.from ?? undefined,
+            category: "Payments",
+            title: "Payment Received",
+            message: `You received ${it.amount} ${it.asset ?? ""}`,
             receivedAt: ts,
             read: false,
+            metadata: {
+              amount: it.amount,
+              asset: it.asset,
+              sender: it.from,
+            },
           };
 
           addNotification(n);

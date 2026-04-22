@@ -8,6 +8,8 @@ import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
 // Ensure web build or Expo web uses the local backend during development
 if (typeof document !== "undefined" && !(global as any).API_BASE_URL) {
   // Expo web typically runs on localhost; ensure the app hits the backend on port 4000
@@ -18,7 +20,6 @@ import { AppLockOverlay } from "../components/security/app-lock-overlay";
 import { SecurityProvider, useSecurity } from "../hooks/use-security";
 import { NotificationProvider } from "../components/notifications/NotificationContext";
 import ToastNotification from "../components/notifications/ToastNotification";
-import NotificationCenter from "../components/notifications/NotificationCenter";
 import { usePaymentListener } from "../hooks/usePaymentListener";
 
 import { parsePaymentLink } from "@/utils/parse-payment-link";
@@ -67,22 +68,24 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <SecurityProvider>
-        <NotificationProvider>
-          {/* Dev-only global poller: ensures polling runs on web during development
-              even if the wallet screen isn't active. */}
-          {process.env.NODE_ENV !== "production" ? (
-            // start polling for demo address used by send_test_payment.js
-            // eslint-disable-next-line react/jsx-no-useless-fragment
-            <DevPoller />
-          ) : null}
-          <AppShell />
-          <ToastNotification />
-        </NotificationProvider>
-      </SecurityProvider>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <SecurityProvider>
+          <NotificationProvider>
+            {/* Dev-only global poller: ensures polling runs on web during development
+                even if the wallet screen isn't active. */}
+            {process.env.NODE_ENV !== "production" ? (
+              // start polling for demo address used by send_test_payment.js
+              // eslint-disable-next-line react/jsx-no-useless-fragment
+              <DevPoller />
+            ) : null}
+            <AppShell />
+            <ToastNotification />
+          </NotificationProvider>
+        </SecurityProvider>
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -103,6 +106,10 @@ function AppShell() {
         <Stack.Screen name="contacts" />
         <Stack.Screen name="add-contact" />
         <Stack.Screen name="edit-contact" />
+        <Stack.Screen
+          name="notifications"
+          options={{ headerShown: true, title: "Inbox" }}
+        />
       </Stack>
       {isReady && settings.biometricLockEnabled ? (
         <AppLockOverlay visible={isAppLocked} onUnlock={unlockApp} />
